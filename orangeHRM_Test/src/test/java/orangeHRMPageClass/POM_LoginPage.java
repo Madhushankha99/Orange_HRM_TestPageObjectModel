@@ -1,52 +1,81 @@
 package orangeHRMPageClass;
-import org.openqa.selenium.By;
+
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
-import org.testng.Assert;
-
 import java.time.Duration;
+import java.util.Objects;
+
+import static orangeHRMLocators.orangeHRM_Locators.*;
+import static utils.orangeHRMConstants.INVALID_CREDENTIALS_MESSAGE;
+import static utils.orangeHRMConstants.LOGIN_PAGE_TITLE;
 
 public class POM_LoginPage {
-    By username = By.xpath("//*[@id=\"app\"]/div[1]/div/div[1]/div/div[2]/div[2]/form/div[1]/div/div[2]/input");
-    By password = By.xpath("//*[@id=\"app\"]/div[1]/div/div[1]/div/div[2]/div[2]/form/div[2]/div/div[2]/input");
-    By loginButton = By.xpath("//*[@id=\"app\"]/div[1]/div/div[1]/div/div[2]/div[2]/form/div[3]/button");
-    By invalidError =By.xpath("//*[@id=\"app\"]/div[1]/div/div[1]/div/div[2]/div[2]/div/div[1]/div[1]/p");
 
     WebDriver pageClassWebDriver;
 
-    String expectedTitle = "OrangeHRM";
-    String expectedErrorMessage = "Invalid credentials";
-
-    public POM_LoginPage(WebDriver TestClassParameterDriver){
-        this.pageClassWebDriver=TestClassParameterDriver;
+    public POM_LoginPage(WebDriver TestClassParameterDriver) {
+        this.pageClassWebDriver = TestClassParameterDriver;
     }
 
-    public void verifyLoginWithValidUserNameAndPassword(String Txtusername, String Txtpassword){
+    // ---------- Login Actions ----------
+
+    public void verifyLoginWithValidUserNameAndPassword(String Txtusername, String Txtpassword) {
+        pageClassWebDriver.findElement(username).clear();
         pageClassWebDriver.findElement(username).sendKeys(Txtusername);
+        pageClassWebDriver.findElement(password).clear();
         pageClassWebDriver.findElement(password).sendKeys(Txtpassword);
     }
 
-    public void verifyLoginWithInvalidUserName(String InvalidUsername, String ValidPassword){
+    public void verifyLoginWithInvalidUserNameValidPassword(String InvalidUsername, String ValidPassword) {
+        pageClassWebDriver.findElement(username).clear();
         pageClassWebDriver.findElement(username).sendKeys(InvalidUsername);
+        pageClassWebDriver.findElement(password).clear();
         pageClassWebDriver.findElement(password).sendKeys(ValidPassword);
     }
-    public void clickLoginButton(){
+
+    public void verifyLoginWithValidUsernameAndInvalidPassword(String ValidUsername, String InvalidPassword) {
+        pageClassWebDriver.findElement(username).clear();
+        pageClassWebDriver.findElement(username).sendKeys(ValidUsername);
+        pageClassWebDriver.findElement(password).clear();
+        pageClassWebDriver.findElement(password).sendKeys(InvalidPassword);
+    }
+
+    public void clickLoginButton() {
         pageClassWebDriver.findElement(loginButton).click();
     }
 
-    public boolean verifyPageTitle(){
-        Assert.assertEquals(expectedTitle, pageClassWebDriver.getTitle());
-        return true;
+    // ---------- Verifications ----------
+
+    // Page title verification (NO assertion inside page)
+    public boolean verifyPageTitle() {
+        return Objects.equals(pageClassWebDriver.getTitle(), LOGIN_PAGE_TITLE);
     }
 
+    // Invalid credentials error message
     public boolean getErrorMessage() {
-        WebDriverWait wait = new WebDriverWait(pageClassWebDriver, Duration.ofSeconds(5));
-        WebElement errorMsg = wait.until(
-                ExpectedConditions.visibilityOfElementLocated(invalidError)
-        );
-        String actualErrorMessage = errorMsg.getText();
-        return actualErrorMessage.equals(expectedErrorMessage);
+        try {
+            WebDriverWait wait = new WebDriverWait(pageClassWebDriver, Duration.ofSeconds(5));
+            WebElement errorMsg = wait.until(
+                    ExpectedConditions.visibilityOfElementLocated(invalidError)
+            );
+            String actualErrorMessage = errorMsg.getText();
+            return actualErrorMessage.equals(INVALID_CREDENTIALS_MESSAGE);
+        } catch (Exception e) {
+            return false;
+        }
     }
+
+    public boolean verifyLoginSuccess() {
+        try {
+            WebDriverWait wait = new WebDriverWait(pageClassWebDriver, Duration.ofSeconds(10));
+            return wait.until(
+                    ExpectedConditions.urlContains("dashboard")
+            );
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
 }
